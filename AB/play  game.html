@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兽脚亚目·捕食选择</title>
+    <style>
+        /* 基础布局重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        /* 全屏图片背景 */
+        body {
+            background: url('y.png') no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .
+    
+        .game-title {
+            text-align: center;
+            color: #5c3c17;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .game-subtitle {
+            text-align: center;
+            background-color: #8b5a2b;
+            color: #fff;
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin: 0 auto 30px;
+            display: block;
+            width: fit-content;
+        }
+        .battle-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+        }
+        /* 食物侧栏通用样式 */
+        .
+        
+        .food-side h3 {
+            text-align: center;
+            color: #5c3c17;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        .food-row {
+            gap: 30px;
+            margin-top: 170px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-left:80px;
+            margin-right: 80px;
+        }
+        .
+        
+        .drag-food:active {
+            cursor: grabbing;
+            transform: scale(0.98);
+        }
+        /* 食物图片 */
+        .food-emoji {
+            margin-top: 50px;
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            flex-shrink: 0;
+            border: 2px solid #000;
+            border: 2px solid #000;
+        }
+        .food-name {
+            font-size: 14px;
+            color: #5c3c17;
+        }
+        /* 恐龙区域 */
+        .dino-arena {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        /* 已去掉灰色边框、底色、阴影，完全透明 */
+        .dino-card {
+            width: 250px;
+            height: 350px;
+            /* 去掉背景色、去掉边框、去掉阴影 */
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .dino-face {
+            width: 450px;
+            height:450px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        .mouth-dropzone {
+            width: 50px;
+            height: 25px;
+            background-color: rgba(255, 100, 100, 0.3);
+            border: 2px dashed #f5eeee;
+            border-radius: 10px;
+            position: absolute;
+            bottom: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-size: 8px;
+        }
+        .info-badge {
+            background-color: #8b5a2b;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+        .tip-text {
+            text-align: center;
+            margin-top: 30px;
+            color: #5c3c17;
+            font-size: 16px;
+        }
+
+        /* 弹出提示样式 */
+        .popup-tip {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 40px;
+            font-size: 26px;
+            font-weight: bold;
+            border-radius: 15px;
+            display: none;
+            z-index: 999;
+        }
+        .pass {
+            background-color: #4CAF50;
+            color: #fff;
+        }
+        .fail {
+            background-color: #f44336;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-main">
+        <h1 class="game-title" style="text-align: center;">鸟脚亚目·找嘴巴</h1>
+        <p class="game-subtitle">鸟脚亚目没角没甲没刺，只有一张喙</p>
+        <div class="battle-grid">
+            <!-- 左侧食物区 -->
+            <div class="food-side left">
+                
+                <div class="food-row">
+                    <div class="drag-food" draggable="true" data-food-type="meat">
+                        <span class="food-emoji" style="background-image: url('D.png');"></span>
+                        <span class="food-name">鸭嘴</span>
+                    </div>
+                    <div class="drag-food" draggable="true" data-food-type="fruit">
+                        <span class="food-emoji" style="background-image: url('e.png');"></span>
+                        <span class="food-name">厚嘴</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中央恐龙区 -->
+            <div class="dino-arena">
+                <div class="dino-card">
+                    <div class="dino-face" style="background-image: url('f.png');"></div>
+                    <div id="dinoMouth" class="mouth-dropzone" dropzone="move">拖到这里</div>
+                </div>
+                <div class="info-badge">古生物恐龙 · 鸟脚亚目</div>
+            </div>
+
+            <!-- 右侧食物区 -->
+            <div class="food-side right">
+                
+                <div class="food-row">
+                    <div class="drag-food" draggable="true" data-food-type="veg">
+                        <span class="food-emoji" style="background-image: url('C.png');"></span>
+                        <span class="food-name">鸟嘴</span>
+                    </div>
+                    <div class="drag-food" draggable="true" data-food-type="grass">
+                        <span class="food-emoji" style="background-image: url('B.png');"></span>
+                        <span class="food-name">尖牙利嘴</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="tip-text">💡 把「鲜肉」拖进恐龙嘴巴！兽脚亚目只爱吃肉~</p>
+       <button id="resetBtn" class="reset-btn" style="display: block; margin: 20px auto 0;">重新开始</button>
+    </div>
+
+    <!-- 页面居中提示弹窗 -->
+    <div id="popupTip" class="popup-tip"></div>
+
+    <script>
+        const mouthDropzone = document.getElementById('dinoMouth');
+        const popupTip = document.getElementById('popupTip');
+        const allFoodItems = document.querySelectorAll('.drag-food')
+
+        // 显示提示函数
+        function showTip(text, isPass) {
+            popupTip.innerText = text;
+            popupTip.className = 'popup-tip ' + (isPass ? 'pass' : 'fail');
+            popupTip.style.display = 'block';
+            // 2秒后自动消失
+            setTimeout(() => {
+                popupTip.style.display = 'none';
+            }, 2000);
+        }
+
+        // 拖拽
+        document.querySelectorAll('.drag-food').forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', item.dataset.foodType);
+                item.style.opacity = '0.5';
+            });
+            item.addEventListener('dragend', () => {
+                item.style.opacity = '1';
+            });
+        });
+
+        mouthDropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            mouthDropzone.style.backgroundColor = 'rgba(100, 255, 100, 0.3)';
+        });
+        mouthDropzone.addEventListener('dragleave', () => {
+            mouthDropzone.style.backgroundColor = 'rgba(255, 100, 100, 0.3)';
+        });
+
+        mouthDropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            mouthDropzone.style.backgroundColor = 'rgba(255, 100, 100, 0.3)';
+            const foodType = e.dataTransfer.getData('text/plain');
+
+            if (foodType === 'meat') {
+                if (foodType === 'meat') {
+    showTip('答对啦！兽脚亚目是纯肉食恐龙~', true);
+
+   
+    // 遍历所有食物，让错误的食物消失
+    allFoodItems.forEach(food => {
+        if (food.dataset.foodType !== 'meat') {
+            // 先淡出，再彻底隐藏（动画效果）
+            food.style.transition = 'opacity 0.5s ease';
+            food.style.opacity = '0';
+            setTimeout(() => {
+                food.style.display = 'none';
+            }, 500);
+        } else {
+            // 正确的食物变灰，禁止再拖拽
+            food.style.opacity = '0.3';
+            food.style.pointerEvents = 'none';
+            // 1. 先获取重置按钮
+const resetBtn = document.getElementById('resetBtn');
+
+// 2. 写重置函数
+function resetGame() {
+  // ① 恢复所有食物的状态（显示、不透明、可拖拽）
+  allFoodItems.forEach(food => {
+    food.style.display = ''; // 恢复显示
+    food.style.opacity = '1'; // 恢复不透明
+    food.style.pointerEvents = 'auto'; // 恢复可拖拽
+    food.style.transition = ''; // 清除过渡动画
+  });
+
+  // ② 隐藏提示弹窗
+  popupTip.style.display = 'none';
+
+  // ③ 重置恐龙嘴巴的背景色（如果你设置了拖拽反馈）
+  mouthDropzone.style.backgroundColor = '';
+}
+
+// 3. 给按钮绑定点击事件
+resetBtn.addEventListener('click', resetGame);
+        }
+    });
+    // 👆 到这里结束
+}
+                showTip('🎉 匹配通过！', true);
+            } else {
+                showTip('❌ 匹配错误，再试试', false);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兽脚亚目·捕食选择</title>
+    <style>
+        /* 基础布局重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        /* 全屏图片背景 */
+        body {
+            background: url('e.jpg') no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .game-main {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .game-title {
+            text-align: center;
+            color: #5c3c17;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .game-subtitle {
+            text-align: center;
+            background-color: #8b5a2b;
+            color: #fff;
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin: 0 auto 30px;
+            display: block;
+            width: fit-content;
+        }
+        .battle-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+        }
+        /* 食物侧栏通用样式 */
+        .food-side {
+            width: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .food-side h3 {
+            text-align: center;
+            color: #5c3c17;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        .food-row {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-top: 170px;
+            margin-left: 80px;
+            margin-right: 80px;
+        }
+        .drag-food {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: grab;
+            user-select: none;
+            transition: opacity 0.5s ease, transform 0.2s;
+        }
+        .drag-food:active {
+            cursor: grabbing;
+            transform: scale(0.98);
+        }
+        /* 食物图片 */
+        .food-emoji {
+            margin-top: 50px;
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            flex-shrink: 0;
+            border: 2px solid #000;
+        }
+        .food-name {
+            font-size: 14px;
+            color: #5c3c17;
+        }
+        /* 恐龙区域 */
+        .dino-arena {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        /* 完全透明卡片 */
+        .dino-card {
+            width: 250px;
+            height: 350px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .dino-face {
+            width: 450px;
+            height: 450px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        .mouth-dropzone {
+            width: 50px;
+            height: 25px;
+            background-color: rgba(255, 100, 100, 0.3);
+            border: 2px dashed #f5eeee;
+            border-radius: 10px;
+            position: absolute;
+            bottom: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-size: 8px;
+        }
+        .info-badge {
+            background-color: #8b5a2b;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+        .tip-text {
+            text-align: center;
+            margin-top: 30px;
+            color: #5c3c17;
+            font-size: 16px;
+        }
+        .reset-btn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 8px 20px;
+            background-color: #8b5a2b;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* 弹出提示样式 */
+        .popup-tip {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 15px;
+            display: none;
+            z-index: 999;
+        }
+        .pass {
+            background-color: #4CAF50;
+            color: #fff;
+        }
+        .fail {
+            background-color: #f44336;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-main">
+        <h1 class="game-title">鸟脚亚目·嘴巴选择</h1>
+        <p class="game-subtitle">⚡ 鸟脚亚目没角没甲没刺，只有一张喙⚡</p>
+        <div class="battle-grid">
+            <!-- 左侧食物区 -->
+            <div class="food-side left">
+                <div class="food-row">
+                    <div class="drag-food" draggable="true" data-food-type="meat">
+                        <span class="food-emoji" style="background-image: url('1.png');"></span>
+                        <span class="food-name">尖牙利嘴</span>
+                    </div>
+                    <div class="drag-food" draggable="true" data-food-type="fruit">
+                        <span class="food-emoji" style="background-image: url('2.png');"></span>
+                        <span class="food-name">鸟嘴</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中央恐龙区 -->
+            <div class="dino-arena">
+                <div class="dino-card">
+                    <div class="dino-face" style="background-image: url('5.png');"></div>
+                    <div id="dinoMouth" class="mouth-dropzone" dropzone="move">拖到这里</div>
+                </div>
+                <div class="info-badge">古生物恐龙 · 鸟脚亚目</div>
+            </div>
+
+            <!-- 右侧食物区 -->
+            <div class="food-side right">
+                <div class="food-row">
+                    <div class="drag-food" draggable="true" data-food-type="veg">
+                        <span class="food-emoji" style="background-image: url('3.png');"></span>
+                        <span class="food-name">鸭嘴</span>
+                    </div>
+                    <div class="drag-food" draggable="true" data-food-type="grass">
+                        <span class="food-emoji" style="background-image: url('4.png');"></span>
+                        <span class="food-name"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="tip-text">💡 把「嘴」拖进恐龙嘴巴！鸟脚亚目只有一张啄~</p>
+        <button id="resetBtn" class="reset-btn">重新开始</button>
+    </div>
+
+    <!-- 页面居中提示弹窗 -->
+    <div id="popupTip" class="popup-tip"></div>
+
+    <script>
+        const mouthDropzone = document.getElementById('dinoMouth');
+        const popupTip = document.getElementById('popupTip');
+        const resetBtn = document.getElementById('resetBtn');
+        const allFoodItems = document.querySelectorAll('.drag-food');
+
+        // 显示提示函数
+        function showTip(text, isPass) {
+            popupTip.innerText = text;
+            popupTip.className = 'popup-tip ' + (isPass ? 'pass' : 'fail');
+            popupTip.style.display = 'block';
+            // 2秒后自动消失
+            setTimeout(() => {
+                popupTip.style.display = 'none';
+            }, 2000);
+        }
+
+        // 重置游戏：所有食物恢复显示并完全可操作
+        function resetGame() {
+            allFoodItems.forEach(food => {
+                food.style.display = '';          // 移除display: none
+                food.style.opacity = '1';         // 恢复不透明
+                food.style.pointerEvents = 'auto'; // 恢复拖拽
+                food.style.transition = '';       // 清除过渡效果
+            });
+            // 隐藏可能残留的提示弹窗
+            popupTip.style.display = 'none';
+            // 重置拖拽区域高亮
+            mouthDropzone.style.backgroundColor = '';
+        }
+
+        // 匹配成功后：所有食物淡出消失
+        function hideAllFood() {
+            allFoodItems.forEach(food => {
+                food.style.transition = 'opacity 0.5s ease';
+                food.style.opacity = '0';
+                food.style.pointerEvents = 'none'; // 消失过程中禁止拖拽
+                setTimeout(() => {
+                    food.style.display = 'none';
+                }, 500);
+            });
+        }
+
+        // 绑定拖拽事件
+        allFoodItems.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', item.dataset.foodType);
+                item.style.opacity = '0.5';
+            });
+            item.addEventListener('dragend', () => {
+                item.style.opacity = '1';
+            });
+        });
+
+        mouthDropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            mouthDropzone.style.backgroundColor = 'rgba(100, 255, 100, 0.3)';
+        });
+        mouthDropzone.addEventListener('dragleave', () => {
+            mouthDropzone.style.backgroundColor = 'rgba(255, 100, 100, 0.3)';
+        });
+
+        mouthDropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            mouthDropzone.style.backgroundColor = 'rgba(255, 100, 100, 0.3)';
+            const foodType = e.dataTransfer.getData('text/plain');
+
+            if (foodType === 'meat') {
+                showTip('答对啦！鸟脚亚目只有一张啄', true);
+                hideAllFood();   // 所有食物消失
+            } else {
+                showTip('❌ 匹配错误，再试试', false);
+            }
+        });
+
+        // 重置按钮事件
+        resetBtn.addEventListener('click', resetGame);
+    </script>
+</body>
+</html>

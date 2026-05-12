@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>鸟脚亚目·喙嘴适配</title>
+    <style>
+        /* 基础布局重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", "Segoe UI", system-ui, sans-serif;
+            user-select: none; /* 避免拖拽时选中文字 */
+        }
+
+        /* 全屏古生物氛围背景 */
+        body {
+            background: url('e.jpg') no-repeat center center fixed;
+            background-size: cover;
+            backdrop-filter: brightness(0.96);
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(245, 235, 210, 0.25);
+            border-radius: 72px;
+            padding: 20px 30px 40px;
+            backdrop-filter: blur(3px);
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s;
+        }
+
+        .game-title {
+            text-align: center;
+            color: #2d2b1f;
+            margin-bottom: 12px;
+            font-size: 34px;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 6px rgba(220, 180, 80, 0.6);
+            font-weight: bold;
+        }
+
+        .game-subtitle {
+            text-align: center;
+            background: #5c3a1eb3;
+            color: #fff7e8;
+            display: inline-block;
+            padding: 8px 22px;
+            border-radius: 40px;
+            font-size: 15px;
+            margin: 0 auto 28px;
+            display: table;
+            backdrop-filter: blur(4px);
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .battle-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* 食物侧边栏 */
+        .food-side {
+            flex: 1;
+            min-width: 140px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .food-row {
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+            align-items: center;
+        }
+
+        /* 可拖拽食物卡片 */
+        .drag-food {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: grab;
+            transition: transform 0.1s ease, opacity 0.3s ease;
+            background: rgba(70, 50, 30, 0.35);
+            backdrop-filter: blur(12px);
+            border-radius: 56px;
+            padding: 18px 20px;
+            width: 140px;
+            border: 1px solid rgba(235, 205, 135, 0.6);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+        }
+
+        .drag-food:active {
+            cursor: grabbing;
+            transform: scale(0.96);
+        }
+
+        /* 食物图标 — 史前风格 */
+        .food-emoji {
+            width: 88px;
+            height: 88px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            margin-bottom: 10px;
+            filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.3));
+        }
+
+        .food-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fef0cf;
+            background: #3f2a13a0;
+            padding: 4px 14px;
+            border-radius: 60px;
+            backdrop-filter: blur(2px);
+            letter-spacing: 1px;
+        }
+
+        /* 恐龙核心区域 */
+        .dino-arena {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 280px;
+        }
+
+        /* 完全通透古老卡片 */
+        .dino-card {
+            width: 100%;
+            max-width: 380px;
+            background: transparent;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .dino-face {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-width: 380px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: drop-shadow(8px 12px 18px rgba(0,0,0,0.3));
+            transform-origin: center center;
+            transition: transform 0.1s ease;
+        }
+
+        /* 摇头晃脑动画 */
+        @keyframes shakeHead {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(6deg); }
+            50% { transform: rotate(-6deg); }
+            75% { transform: rotate(3deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .head-shake {
+            animation: shakeHead 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+        }
+
+        /* 恐龙嘴巴区域 — 接受投喂的喙 */
+        .mouth-dropzone {
+            width: 110px;
+            height: 48px;
+            background-color: rgba(210, 130, 70, 0.5);
+            border: 3px solid #ffdd99;
+            border-radius: 40px;
+            position: relative;
+            bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff3c9;
+            font-size: 14px;
+            font-weight: bold;
+            backdrop-filter: blur(12px);
+            margin-top: -32px;
+            transition: all 0.2s;
+            cursor: crosshair;
+            box-shadow: 0 0 0 2px #ab7a3c inset, 0 4px 12px black;
+            letter-spacing: 1px;
+        }
+
+        .info-badge {
+            background: #2f2418cc;
+            color: #ffefcf;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-size: 15px;
+            margin-top: 20px;
+            backdrop-filter: blur(8px);
+            font-weight: 500;
+            border: 1px solid #dbb46a;
+        }
+
+        .tip-text {
+            text-align: center;
+            margin-top: 35px;
+            color: #2b251a;
+            font-size: 17px;
+            background: #eedbabb3;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 8px 30px;
+            border-radius: 48px;
+            backdrop-filter: blur(4px);
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            display: block;
+            margin: 30px auto 10px;
+            padding: 10px 32px;
+            background: #624c2eee;
+            color: #fff0cf;
+            border: none;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+            backdrop-filter: blur(2px);
+        }
+
+        .reset-btn:hover {
+            background: #896a3b;
+            transform: scale(1.02);
+            letter-spacing: 1px;
+        }
+
+        /* 弹出提示史诗感 */
+        .popup-tip {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 40px;
+            font-size: 26px;
+            font-weight: bold;
+            border-radius: 80px;
+            display: none;
+            z-index: 1000;
+            text-align: center;
+            white-space: nowrap;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(255, 240, 170, 0.7);
+            font-family: inherit;
+            letter-spacing: 2px;
+        }
+
+        .pass {
+            background: #2f6b2fdd;
+            color: #f9f2cf;
+            text-shadow: 0 0 4px #173e17;
+        }
+
+        .fail {
+            background: #942e1cdd;
+            color: #ffe0b5;
+            text-shadow: 0 0 4px #4f1a0c;
+        }
+
+        /* 手机视图优化 */
+        @media (max-width: 860px) {
+            .battle-grid {
+                flex-direction: column;
+            }
+            .food-row {
+                flex-direction: row;
+                gap: 25px;
+                margin: 10px 0;
+            }
+            .drag-food {
+                width: 120px;
+                padding: 12px 8px;
+            }
+            .mouth-dropzone {
+                width: 100px;
+                height: 44px;
+                font-size: 11px;
+            }
+            .popup-tip {
+                font-size: 18px;
+                white-space: nowrap;
+                padding: 14px 28px;
+            }
+        }
+
+        @media (max-width: 540px) {
+            .popup-tip {
+                white-space: normal;
+                font-size: 16px;
+                width: 80%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-main">
+    <h1 class="game-title">🦕 鸟脚亚目 · 喙嘴抉择 🦖</h1>
+    <p class="game-subtitle">🌿 没有尖牙 · 没有甲片 · 唯有一张喙 🌿</p>
+    <div class="battle-grid">
+        <!-- 左侧食物区（掠食/错误外观） -->
+        <div class="food-side left">
+            <div class="food-row">
+                <div class="drag-food" draggable="true" data-food-type="meat">
+                    <span class="food-emoji" style="background-image: url('1.png');"></span>
+                    <span class="food-name">⚡尖牙利嘴</span>
+                </div>
+                <div class="drag-food" draggable="true" data-food-type="fruit">
+                    <span class="food-emoji" style="background-image: url('2.png');"></span>
+                    <span class="food-name">✅ 鸟喙 · 正羽嘴 ✅</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中央恐龙区 — 鸟脚亚目代表 -->
+        <div class="dino-arena">
+            <div class="dino-card">
+                <div class="dino-face" id="dinoFace" style="background-image: url('5.png');"></div>
+                <div id="dinoMouth" class="mouth-dropzone">🦷 拖入喙嘴 🦷</div>
+            </div>
+            <div class="info-badge">📜 古生物 · 鸟脚类植食恐龙 📜</div>
+        </div>
+
+        <!-- 右侧食物区（其他错误嘴型） -->
+        <div class="food-side right">
+            <div class="food-row">
+                <div class="drag-food" draggable="true" data-food-type="veg">
+                    <span class="food-emoji" style="background-image: url('3.png');"></span>
+                    <span class="food-name">🦆 鸭形扁嘴</span>
+                </div>
+                <div class="drag-food" draggable="true" data-food-type="grass">
+                    <span class="food-emoji" style="background-image: url('4.png');"></span>
+                    <span class="food-name">🌾 粗糙齿嘴</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="tip-text">💡 将「真正的鸟喙」拖到恐龙嘴巴 —— 鸟脚亚目只有喙，没有利齿 💡</p>
+    <button id="resetBtn" class="reset-btn">🔄 重启时空 · 再次选择 🔄</button>
+</div>
+
+<!-- 提示弹窗 -->
+<div id="popupTip" class="popup-tip"></div>
+
+<script>
+    (function() {
+        const mouthDropzone = document.getElementById('dinoMouth');
+        const popupTip = document.getElementById('popupTip');
+        const resetBtn = document.getElementById('resetBtn');
+        const allFoodItems = document.querySelectorAll('.drag-food');
+        const dinoFace = document.getElementById('dinoFace');   // 恐龙头像
+
+        // ---- 优雅提示（带史前韵律）----
+        function showTip(text, isSuccess) {
+            if (window.tipTimeout) clearTimeout(window.tipTimeout);
+            popupTip.innerText = text;
+            popupTip.className = 'popup-tip ' + (isSuccess ? 'pass' : 'fail');
+            popupTip.style.display = 'block';
+            window.tipTimeout = setTimeout(() => {
+                popupTip.style.display = 'none';
+            }, 2200);
+        }
+
+        // 恐龙头摇一摇动画 (正确匹配时触发)
+        function shakeDinoHead() {
+            if (!dinoFace) return;
+            // 移除已有动画类，重新触发
+            dinoFace.classList.remove('head-shake');
+            // 强制重绘小技巧，确保动画重新播放
+            void dinoFace.offsetWidth;
+            dinoFace.classList.add('head-shake');
+            // 动画结束后移除class，避免影响下次重置后再次添加
+            const onAnimEnd = () => {
+                dinoFace.classList.remove('head-shake');
+                dinoFace.removeEventListener('animationend', onAnimEnd);
+            };
+            dinoFace.addEventListener('animationend', onAnimEnd, { once: true });
+        }
+
+        // 完全重置游戏 —— 所有食物重现并恢复可拖拽，同时移除恐龙头上的残留动画
+        function resetGame() {
+            // 重置所有食物的可见性与交互属性
+            allFoodItems.forEach(food => {
+                food.style.display = '';
+                food.style.opacity = '1';
+                food.style.pointerEvents = 'auto';
+                food.style.transition = '';
+                food.setAttribute('draggable', 'true');
+            });
+            // 重置投喂区颜色
+            mouthDropzone.style.backgroundColor = '';
+            mouthDropzone.style.borderColor = '#ffdd99';
+            mouthDropzone.style.transform = '';
+            // 清除弹窗残留
+            popupTip.style.display = 'none';
+            if (window.tipTimeout) clearTimeout(window.tipTimeout);
+            // 清除恐龙头的动画残留（如果动画还在，移除类）
+            if (dinoFace) {
+                dinoFace.classList.remove('head-shake');
+                // 重置transform，防止残留任何内联transform（动画结束后会还原，但安全起见）
+                dinoFace.style.transform = '';
+            }
+        }
+
+        // 正确匹配之后 —— 所有嘴巴消失（游戏完成仪式）
+        function vanishAllFoods() {
+            allFoodItems.forEach(food => {
+                if (food.style.display === 'none') return;
+                food.style.transition = 'opacity 0.45s cubic-bezier(0.2, 0.9, 0.4, 1.1)';
+                food.style.opacity = '0';
+                food.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    if (food.style.opacity === '0') {
+                        food.style.display = 'none';
+                    }
+                }, 450);
+            });
+        }
+
+        // ---------- 拖拽事件绑定 ----------
+        allFoodItems.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                if (item.style.display === 'none') {
+                    e.preventDefault();
+                    return false;
+                }
+                e.dataTransfer.setData('text/plain', item.dataset.foodType);
+                e.dataTransfer.effectAllowed = 'copy';
+                item.style.opacity = '0.6';
+            });
+            item.addEventListener('dragend', () => {
+                if (item.style.display !== 'none' && item.style.opacity !== '0') {
+                    item.style.opacity = '1';
+                }
+            });
+        });
+
+        // ----- 喙部接收区 拖拽悬停效果 -----
+        mouthDropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            mouthDropzone.style.backgroundColor = 'rgba(170, 230, 130, 0.65)';
+            mouthDropzone.style.borderColor = '#f9f0aa';
+            mouthDropzone.style.transform = 'scale(1.02)';
+        });
+        mouthDropzone.addEventListener('dragleave', () => {
+            mouthDropzone.style.backgroundColor = '';
+            mouthDropzone.style.borderColor = '#ffdd99';
+            mouthDropzone.style.transform = 'scale(1)';
+        });
+
+        // ***** 核心：投喂判定 — 正确 ⭐ 鸟嘴 (data-food-type="fruit") *****
+        mouthDropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            mouthDropzone.style.backgroundColor = '';
+            mouthDropzone.style.borderColor = '#ffdd99';
+            mouthDropzone.style.transform = 'scale(1)';
+            
+            const foodType = e.dataTransfer.getData('text/plain');
+            if (!foodType) return;
+            
+            const isCorrect = (foodType === 'fruit');   // 鸟嘴的正确类型标识
+            
+            if (isCorrect) {
+                // 正确匹配：先让恐龙快乐的摇头晃脑 🦕✨
+                shakeDinoHead();  
+                // 然后显示成功提示
+                showTip('✅ 喙合史册！ 鸟脚亚目只有一张喙，鸟嘴匹配正确！ ✅', true);
+                // 让所有食物褪去 —— 通关氛围
+                vanishAllFoods();
+            } else {
+                let errorMsg = '❌ 喙不相应！鸟脚亚目没有利齿或鸭扁嘴，再试试看 ❌';
+                if (foodType === 'meat') errorMsg = '❌ 尖牙利嘴不属于鸟脚亚目！它们只有角质喙，用鸟喙尝试 ❌';
+                if (foodType === 'veg') errorMsg = '❌ 鸭形扁嘴过于宽大，鸟脚亚目的喙更类似鸟嘴，再挑战一次 ❌';
+                if (foodType === 'grass') errorMsg = '❌ 粗糙齿嘴不是喙的结构！真正的鸟脚类只有喙，请拖「鸟喙」❌';
+                showTip(errorMsg, false);
+                // 错误时低头沮丧效果（轻轻下压再恢复）
+                mouthDropzone.style.transform = 'translateY(3px)';
+                setTimeout(() => {
+                    if (mouthDropzone) mouthDropzone.style.transform = '';
+                }, 200);
+            }
+        });
+
+        // 重置按钮 —— 让所有喙选项重现，并让恐龙恢复正常神态
+        resetBtn.addEventListener('click', () => {
+            resetGame();
+            showTip('🦴 时光回溯！重新选择真正的鸟喙吧 🦴', true);
+            setTimeout(() => {
+                if (popupTip.style.display !== 'none') {
+                    popupTip.style.display = 'none';
+                }
+            }, 1800);
+        });
+    })();
+</script>
+</body>
+</html>
